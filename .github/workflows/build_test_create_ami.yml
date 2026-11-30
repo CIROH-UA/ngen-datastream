@@ -31,6 +31,14 @@ on:
         description: Name for the AMI. Blank = ngen-datastream-<date>-run<number>-<attempt>.
         type: string
         default: ''
+      test_datastreams:
+        description: Datastreams to run on the new AMI, space separated (e.g. cfe-nom, lstm_0, routing-only). Blank = skip.
+        type: string
+        default: 'cfe-nom lstm_0 routing-only'
+      test_vpus:
+        description: VPUs to run them in, space separated. Blank = every VPU they are scheduled for.
+        type: string
+        default: '06'
 
 permissions:
   contents: read
@@ -48,6 +56,9 @@ jobs:
   build-and-test-ami:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    outputs:
+      ami_id: ${{ steps.build.outputs.ami_id }}
+      image_tags: ${{ steps.versions.outputs.image_tags }}
     env:
       # Tags every instance this run launches
       WORKFLOW_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
@@ -141,3 +152,17 @@ jobs:
           else
             echo "Nothing left behind"
           fi
+
+  test-datastreams:
+    needs: build-and-test-ami
+    if: inputs.test_datastreams != ''
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    uses: ./.github/workflows/datastream-vpu-test.yml
+    with:
+      datastreams: ${{ inputs.test_datastreams }}
+      vpus: ${{ inputs.test_vpus }}
+      ami_id: ${{ needs.build-and-test-ami.outputs.ami_id }}
+      image_tags: ${{ needs.build-and-test-ami.outputs.image_tags }}

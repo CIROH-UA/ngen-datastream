@@ -70,12 +70,22 @@ if [ -n "${EXTRA_IMAGES:-}" ]; then
   DOCKER_IMAGES="$DOCKER_IMAGES $EXTRA_IMAGES"
 fi
 
+# used by datastream-vpu-test.yml
+IMAGE_TAGS=""
+for tag in "DS_TAG=$DS_TAG" "FP_TAG=$FP_TAG" "NGIAB_TAG=$NGIAB_TAG"; do
+  if [ "${tag#*=}" != "none" ]; then
+    IMAGE_TAGS="$IMAGE_TAGS $tag"
+  fi
+done
+IMAGE_TAGS="${IMAGE_TAGS# }"
+
 if [ -z "${AMI_NAME:-}" ]; then
   AMI_NAME="ngen-datastream-$(date -u +%Y%m%d)-run${GITHUB_RUN_NUMBER:-local}-${GITHUB_RUN_ATTEMPT:-1}"
 fi
 
 outputs="datastreamcli_tag=$DATASTREAMCLI_TAG
 docker_images=$DOCKER_IMAGES
+image_tags=$IMAGE_TAGS
 ami_name=$AMI_NAME"
 
 echo "$outputs"
