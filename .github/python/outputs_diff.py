@@ -61,11 +61,11 @@ def targets(a):
     print(json.dumps(found))
 
 def render(ds, vpu, tv, init="00"):
-    """The template filled in as schedules.tf fills it: a pinned nprocs, else the instance's vCPUs - 1,
+    """The template filled in as schedules.tf fills it: a pinned nprocs, else the instance's vCPUs - 1 (at least 2),
     the init (short_range restarts from its own init) and the VPU's resources from main.tf."""
     cfg, tf = config(ds), open(f"{NRDS}/datastreams/{ds}/schedules.tf").read()
     itype = cfg["instance_types"][vpu]
-    nprocs = (m := re.search(r"nprocs\s*=\s*(\d+)", tf)) and m[1] or int(re.search(rf'"{itype}" *= *(\d+)', tf)[1]) - 1
+    nprocs = (m := re.search(r"nprocs\s*=\s*(\d+)", tf)) and m[1] or max(2, int(re.search(rf'"{itype}" *= *(\d+)', tf)[1]) - 1)
     v = {**SHORT_RANGE, "init": init, "restart_init": init, "vpu": vpu, "nprocs": nprocs, "instance_type": itype, "volume_size": cfg["volume_size"],
          "ami_id": tv[f"{ds.replace('-', '_')}_ami_id"], "instance_profile": tv["profile_name"], "s3_bucket": BUCKET,
          "environment_suffix": tv["environment_suffix"], **resources(ds, vpu)}
