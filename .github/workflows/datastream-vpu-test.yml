@@ -34,6 +34,12 @@ on:
       date:
         description: YYYYMMDD to simulate (blank for the latest day with forcing)
         required: false
+      ami_id:
+        description: AMI to run on (blank for the one in prod.tfvars)
+        required: false
+      image_tags:
+        description: "Image tags to run with instead of the template's, e.g. 'DS_TAG=1.7.4 NGIAB_TAG=v2.0.0'"
+        required: false
   workflow_call:
     inputs:
       datastreams:
@@ -52,6 +58,14 @@ on:
         default: ''
       overrides:
         description: "'DATASTREAM FLAG VPU VALUE' lines, e.g. '* -g 17 s3://bucket/test/nextgen_VPU_17.gpkg'"
+        type: string
+        default: ''
+      ami_id:
+        description: AMI to run on (blank for the one in prod.tfvars)
+        type: string
+        default: ''
+      image_tags:
+        description: "Image tags to run with instead of the template's, e.g. 'DS_TAG=1.7.4 NGIAB_TAG=v2.0.0'"
         type: string
         default: ''
     outputs:
@@ -141,6 +155,8 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/infra/aws/python/src
           OVERRIDES: ${{ inputs.overrides }}
+          AMI_ID: ${{ inputs.ami_id }}
+          IMAGE_TAGS: ${{ inputs.image_tags }}
         run: |
           set -euo pipefail
           printf '%s\n' "$OVERRIDES" > "${{ runner.temp }}/overrides.txt"
@@ -152,6 +168,8 @@ jobs:
               --vpus '${{ inputs.vpus }}' \
               --date '${{ inputs.date }}' \
               --overrides "${{ runner.temp }}/overrides.txt" \
+              --ami-id "$AMI_ID" \
+              --image-tags "$IMAGE_TAGS" \
               --run-id "${{ github.run_id }}-${{ github.run_attempt }}" > "${{ runner.temp }}/matrix_$DS.json"
           done
           MATRIX=$(cat "${{ runner.temp }}"/matrix_*.json | jq -cs 'add')
