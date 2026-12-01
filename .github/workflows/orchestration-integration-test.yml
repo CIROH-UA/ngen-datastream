@@ -8,7 +8,7 @@ on:
       - 'infra/aws/terraform/services/nrds/iam_*.tf'
       - '.github/workflows/orchestration-integration-test.yml'
       - '.github/orchestration-test/test-execution-payload.json'
-      - 'ami_version.yml'
+      - 'infra/aws/terraform/services/nrds/datastreams/cfe-nom/templates/execution_datastream_cfe_nom_VPU_template.json.tpl'
   workflow_dispatch:
 
 concurrency:
@@ -100,13 +100,19 @@ jobs:
       - name: Build execution payload
         working-directory: .
         run: |
+          set -euo pipefail
           PAYLOAD="${{ github.workspace }}/${{ env.CI_CONFIG }}/test-execution-payload.json"
           PROD_VARS="${{ github.workspace }}/infra/aws/terraform/services/nrds/envs/prod.tfvars"
-          VERSION_FILE="${{ github.workspace }}/ami_version.yml"
+          # Production cfe-nom's image tags
+          TEMPLATE="${{ github.workspace }}/infra/aws/terraform/services/nrds/datastreams/cfe-nom/templates/execution_datastream_cfe_nom_VPU_template.json.tpl"
 
-          AMI=$(grep cfe_nom_ami_id "$PROD_VARS" | grep -o 'ami-[a-z0-9]*')
-          DS_TAG=$(grep '^DS_TAG:' "$VERSION_FILE" | cut -d '"' -f2)
-          NGIAB_TAG=$(grep '^NGIAB_TAG:' "$VERSION_FILE" | cut -d '"' -f2)
+          AMI=$(grep cfe_nom_ami_id "$PROD_VARS" | grep -o 'ami-[a-z0-9]*' || true)
+          DS_TAG=$(grep -oE 'DS_TAG=[A-Za-z0-9_.-]+' "$TEMPLATE" | head -1 | cut -d= -f2 || true)
+          NGIAB_TAG=$(grep -oE 'NGIAB_TAG=[A-Za-z0-9_.-]+' "$TEMPLATE" | head -1 | cut -d= -f2 || true)
+          if [ -z "$AMI" ] || [ -z "$DS_TAG" ] || [ -z "$NGIAB_TAG" ]; then
+            echo "::error::Could not read AMI ($AMI), DS_TAG ($DS_TAG) or NGIAB_TAG ($NGIAB_TAG) from prod.tfvars and the cfe-nom template"
+            exit 1
+          fi
 
           jq \
             --arg PROFILE "${{ steps.deploy.outputs.profile }}" \
