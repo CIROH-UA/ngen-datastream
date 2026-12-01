@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from research_datastream_aws.vpu_test import load_overrides, module_addresses, override, pick, rewrite
+from research_datastream_aws.vpu_test import (
+    load_overrides, main, module_addresses, override, parse_image_tags, pick, rewrite, set_image_tags,
+)
 
 CMD = (
     "runuser -l ec2-user -c 'export DS_TAG=1.7.1 && /home/ec2-user/datastreamcli/scripts/datastream "
@@ -102,3 +104,54 @@ def test_load_overrides_rejects_malformed(tmp_path):
     f.write_text("cfe-nom 17 s3://x\n")
     with pytest.raises(SystemExit):
         load_overrides(f)
+        
+
+def test_parse_image_tags():
+    assert parse_image_tags("DS_TAG=1.7.4 NGIAB_TAG=v2.0.0") == {"DS_TAG": "1.7.4", "NGIAB_TAG": "v2.0.0"}
+    assert parse_image_tags("") == {}
+    with pytest.raises(SystemExit):
+        parse_image_tags("TEEHR_TAG=latest")
+
+
+def test_set_image_tags_replaces_the_exported_tag():
+    ex = execution()
+    assert set_image_tags(ex, {"DS_TAG": "1.7.4"}) == ["awiciroh/datastream:1.7.4"]
+    assert "export DS_TAG=1.7.4 &&" in ex["commands"][0]
+    assert "1.7.1" not in ex["commands"][0]
+
+
+def test_set_image_tags_replaces_images_in_docker_commands():
+    ex = {"commands": [
+        "docker run --rm awiciroh/datastream:1.7.0 python3 configure.py",
+        "docker run --rm awiciroh/forcingprocessor:2.2.1 python3 processor.py",
+    ]}
+    applied = set_image_tags(ex, {"DS_TAG": "1.7.4", "FP_TAG": "2.3.2"})
+    assert applied == ["awiciroh/datastream:1.7.4", "awiciroh/forcingprocessor:2.3.2"]
+    assert ex["commands"] == [
+        "docker run --rm awiciroh/datastream:1.7.4 python3 configure.py",
+        "docker run --rm awiciroh/forcingprocessor:2.3.2 python3 processor.py",
+    ]
+
+
+def test_set_image_tags_reports_only_images_the_template_uses():
+    ex = execution()
+    assert set_image_tags(ex, {"DS_TAG": "1.7.4", "NGIAB_TAG": "v2.0.0"}) == ["awiciroh/datastream:1.7.4"]
+
+
+def test_select_runs_on_the_candidate_ami_with_its_tags(tmp_path, capsys):
+    tf = tmp_path / "main.tf"
+    tf.write_text('module "cfe_nom_schedules" {\n  source = "./datastreams/cfe-nom"\n}\n')
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"planned_values": {"root_module": {"child_modules": [{
+        "address": "module.cfe_nom_schedules",
+        "resources": [{"type": "aws_scheduler_schedule", "values": schedule("00", "06")}],
+    }]}}}))
+
+    main(["select", str(plan), "cfe-nom", "--main-tf", str(tf), "--out-dir", str(tmp_path / "out"),
+          "--date", "20261015", "--ami-id", "ami-0candidate", "--image-tags", "DS_TAG=1.7.4"])
+
+    matrix = json.loads(capsys.readouterr().out)
+    assert matrix[0]["overrides"] == ["awiciroh/datastream:1.7.4", "ImageId ami-0candidate"]
+    ex = json.loads((tmp_path / "out" / matrix[0]["file"]).read_text())
+    assert ex["instance_parameters"]["ImageId"] == "ami-0candidate"
+    assert "DS_TAG=1.7.4" in ex["commands"][0]
