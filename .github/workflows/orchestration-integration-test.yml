@@ -89,6 +89,7 @@ jobs:
         id: deploy
         run: |
           terraform apply \
+            -var-file="envs/prod.tfvars" \
             -var-file="${{ github.workspace }}/${{ env.CI_CONFIG }}/ci.tfvars" \
             -target=module.nrds_orchestration \
             -auto-approve -input=false -lock-timeout=5m
@@ -212,6 +213,7 @@ jobs:
           for attempt in 1 2; do
             echo "Destroy attempt $attempt..."
             if terraform destroy \
+              -var-file="envs/prod.tfvars" \
               -var-file="${{ github.workspace }}/${{ env.CI_CONFIG }}/ci.tfvars" \
               -target=module.nrds_orchestration \
               -auto-approve -input=false -lock-timeout=5m; then
