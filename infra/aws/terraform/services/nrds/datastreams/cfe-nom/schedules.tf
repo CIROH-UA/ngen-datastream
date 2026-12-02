@@ -1,5 +1,7 @@
 locals {
   instance_vcpus = {
+    "m8g.medium"  = 1
+    "m8g.large"   = 2
     "m8g.xlarge"  = 4
     "m8g.2xlarge" = 8
     "m8g.4xlarge" = 16
@@ -28,7 +30,7 @@ locals {
           member        = ""
           member_suffix = ""
           member_path   = ""
-          nprocs        = local.instance_vcpus[local.init_cycles_config_cfe_nom.short_range.instance_types[vpu]] - 1
+          nprocs        = max(2, local.instance_vcpus[local.init_cycles_config_cfe_nom.short_range.instance_types[vpu]] - 1)
         }
       ]
     ]) : pair.key => pair
@@ -63,7 +65,7 @@ locals {
             member        = member
             member_suffix = "_${member}"
             member_path   = "/${member}"
-            nprocs        = local.instance_vcpus[local.init_cycles_config_cfe_nom.medium_range.instance_types[vpu]] - 1
+            nprocs        = max(2, local.instance_vcpus[local.init_cycles_config_cfe_nom.medium_range.instance_types[vpu]] - 1)
           }
         ]
       ]
@@ -114,7 +116,7 @@ locals {
           member        = ""
           member_suffix = ""
           member_path   = ""
-          nprocs        = local.instance_vcpus[local.init_cycles_config_cfe_nom.analysis_assim_extend.instance_types[vpu]] - 1
+          nprocs        = max(2, local.instance_vcpus[local.init_cycles_config_cfe_nom.analysis_assim_extend.instance_types[vpu]] - 1)
         }
       ]
     ]) : pair.key => pair
