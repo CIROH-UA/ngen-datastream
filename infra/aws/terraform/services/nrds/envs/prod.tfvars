@@ -23,7 +23,7 @@ scheduler_role_name   = "nrds_prod_scheduler_role"
 # Per-datastream AMIs
 cfe_nom_ami_id      = "ami-0f01e2378a7af525b"
 fp_ami_id           = "ami-062245e1c9604128d"
-routing_only_ami_id = "ami-0f01e2378a7af525b"
+routing_only_ami_id = "ami-037115c2affd225a6"
 lstm_0_ami_id       = "ami-0f01e2378a7af525b"
 restart_ami_id      = "ami-0e28d2f2d8491620b"
 
