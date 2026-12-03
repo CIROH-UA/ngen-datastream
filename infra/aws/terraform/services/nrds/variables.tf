@@ -37,37 +37,31 @@ variable "scheduler_role_name" {
 variable "cfe_nom_ami_id" {
   type        = string
   description = "AMI ID for CFE_NOM model EC2 instances"
-  default     = "ami-038132f534157b5c3"
 }
 
 variable "fp_ami_id" {
   type        = string
   description = "AMI ID for forcing processor EC2 instances"
-  default     = "ami-062245e1c9604128d"
 }
 
 variable "routing_only_ami_id" {
   type        = string
   description = "AMI ID for Routing-Only model EC2 instances"
-  default     = "ami-038132f534157b5c3"
 }
 
 variable "lstm_0_ami_id" {
   type        = string
   description = "AMI ID for LSTM_0 model EC2 instances"
-  default     = "ami-038132f534157b5c3"
 }
 
 variable "restart_ami_id" {
   type        = string
   description = "AMI ID for restart generation EC2 instances"
-  default     = "ami-038132f534157b5c3"
 }
 
 variable "qkrig_ami_id" {
   type        = string
   description = "AMI ID for qkrig (USGS streamflow kriging) EC2 instances"
-  default     = "ami-0dd297f1f6c52facb"
 }
 
 # Schedule settings

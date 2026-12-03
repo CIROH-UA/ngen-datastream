@@ -48,6 +48,13 @@ def test_rewrite_retags_and_leaves_input_alone():
     assert "--S3_PREFIX outputs/" in ex["commands"][0]
 
 
+def test_rewrite_turns_cheapo_off():
+    ex = json.loads(json.loads(schedule("00", "01")["target"][0]["input"])["Input"])
+    ex["run_options"]["ii_cheapo"] = True
+    assert rewrite(ex, "20261015", "t")["run_options"]["ii_cheapo"] is False
+    assert ex["run_options"]["ii_cheapo"] is True
+
+
 def test_pick_init_00_per_run_type_and_vpu():
     scheds = [schedule(i, v) for i in ("12", "00", "06") for v in ("01", "10L")]
     picked = pick(scheds, ["short_range"], None)
