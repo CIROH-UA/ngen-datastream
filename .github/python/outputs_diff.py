@@ -96,6 +96,7 @@ def run(a):
     ex["commands"] = [cmd]
     # Retries wait hours for late forcings, which a past date never needs, and outlive the workflow's credentials.
     ex["run_options"]["n_retries_allowed"] = 0
+    ex["run_options"]["ii_cheapo"] = False  # on-demand; with no retries a spot reclaim fails the diff
     ex["instance_parameters"]["TagSpecifications"][0]["Tags"][0]["Value"] = f"outputs_diff_{a.key}"  # the instance Name
     json.dump(info, open("run_info.json", "w"))
     sfn = boto3.client("stepfunctions")

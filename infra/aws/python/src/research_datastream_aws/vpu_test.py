@@ -113,6 +113,8 @@ def rewrite(execution: dict, date: str, prefix_root: str) -> dict:
         cmd = DAILY_RE.sub(date, cmd).replace("__START__", "DAILY")
         commands.append(cmd)
     ex["commands"] = commands
+    # On-demand, so a spot reclaim doesn't park the test in RetryBackoffWait
+    ex.setdefault("run_options", {})["ii_cheapo"] = False
     for spec in ex.get("instance_parameters", {}).get("TagSpecifications", []):
         for tag in spec.get("Tags", []):
             if tag["Key"] == "Project":
