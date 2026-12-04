@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from research_datastream.vpu_test import (
+from research_datastream_aws.vpu_test import (
     load_overrides, main, module_addresses, override, parse_image_tags, pick, rewrite, set_image_tags,
 )
 
