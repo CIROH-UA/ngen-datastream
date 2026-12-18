@@ -105,7 +105,7 @@ figures, not SLAs — check the dashboard for current completion times.
 
 | Datastream | Platform | Instance type(s)² | Disk (GB gp3) | Container images (current)³ |
 |---|---|---|---|---|
-| `forcing` | AWS EC2 (Graviton) | SR/AnA `m8g.2xlarge`; MR `m8g.4xlarge` | 64 | `awiciroh/datastream:1.0.2`, `awiciroh/forcingprocessor:1.0.3` |
+| `forcing` | AWS EC2 (Graviton) | SR/AnA `m8g.2xlarge`; MR `m8g.4xlarge` | 64 | `awiciroh/datastream:2.0.0`, `awiciroh/forcingprocessor:2.3.2` |
 | `cfe-nom` | AWS EC2 (Graviton) | `m8g.xlarge` → `m8g.4xlarge` (scales with VPU and MR) | 64 | `awiciroh/datastream:1.7.1` + `awiciroh/ciroh-ngen-image:v1.8.0` |
 | `lstm_0` | AWS EC2 (Graviton) | `m8g.2xlarge` → `m8g.4xlarge` (scales with VPU and MR) | 64 | `awiciroh/datastream:1.7.1` + `awiciroh/ciroh-ngen-image:v1.8.0` |
 | `routing-only` | AWS EC2 (Graviton) | `m8g.large` | 64| `awiciroh/datastream:1.7.0` + `awiciroh/ciroh-ngen-image:v1.7.0` |
